@@ -29,7 +29,7 @@ xcodebuild -project EffiLens.xcodeproj -scheme EffiLens -configuration Release \
 | API origin | `EFFILENS_API_BASE_URL` (project.yml) | same | same — confirm prod URL |
 | Artifact | — | `EffiLens-Release-unsigned.zip` | notarised, stapled DMG |
 
-⚠️ Environment URLs disagree today: Rust default `https://dev-workpulse-api.baseel.com`, go-agent default `https://workpulse-dev-api.baseel.com`. Portal URL unknown. Confirm per environment.
+API origin `https://effilens-api.baseel.com` (`/api/v1` is appended by the app and agent); portal `https://effilens.baseel.com`. Set in `project.yml` and passed to the agent via `WORKPULSE_API_URL`.
 
 ## Rust agent (Milestone 3)
 `cargo build -p agentd --release --features macos-native --target aarch64-apple-darwin` and `x86_64-apple-darwin` → `lipo -create` → `Contents/MacOS/effilens-agentd`; signed before the app bundle.

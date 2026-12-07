@@ -2,7 +2,7 @@
 
 > **Unsigned development build.** The installers are **ad-hoc signed only**. They are not signed with a Developer ID and are **not notarised**. macOS Gatekeeper blocks the first launch until you approve it (see §4). Do not distribute these builds to end users.
 
-Backend: **development** API `https://dev-workpulse-api.baseel.com` (`/api/v1`). Web portal: `https://dev-workpulse.baseel.com`. Use a **development account only**. Never use a production account.
+Backend: **development** API `https://effilens-api.baseel.com` (`/api/v1`). Web portal: `https://effilens.baseel.com`. Use a **development account only**. Never use a production account.
 
 Requirements: macOS 14 Sonoma or later. Works on Apple Silicon and Intel (universal binaries).
 
@@ -81,7 +81,7 @@ After changing a setting, switch back to EffiLens. Status refreshes automaticall
 
 ## 7. Sign in with the development account
 
-Use your **development** account on `dev-workpulse-api.baseel.com`. The sign-in screen shows the server host under the form, so check it says `dev-workpulse-api.baseel.com`.
+Use your **development** account on `effilens-api.baseel.com`. The sign-in screen shows the server host under the form, so check it says `effilens-api.baseel.com`.
 
 Note: signing in revokes the account's previous desktop agent token (backend behaviour), so the old Tauri agent signed in with the same account is signed out.
 

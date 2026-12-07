@@ -10,7 +10,7 @@ Base: `{origin}/api/v1` · JSON · snake_case. Verified against `core-services/a
 
 | Environment | Portal (web) | Backend API (native app + Rust agent) | Prefix |
 |---|---|---|---|
-| Development (default) | `https://dev-workpulse.baseel.com` | `https://dev-workpulse-api.baseel.com` | `/api/v1` (`app/api/v1/__init__.py`) |
+| Development (default) | `https://effilens.baseel.com` | `https://effilens-api.baseel.com` | `/api/v1` (`app/api/v1/__init__.py`) |
 | Production | not configured — must stay separate; never used for development testing | | |
 
 Configured in `project.yml` (`EFFILENS_API_BASE_URL`, `EFFILENS_PORTAL_URL` → Info.plist), overridable via `UserDefaults` key `effilens.serverOverride` (HTTPS only, loopback HTTP for local dev). The Rust agent receives the same API origin through `WORKPULSE_API_URL` in its LaunchAgent plist (`Scripts/embed-agent.sh`) — the same variable and default (`common/src/api/mod.rs`) the existing agent uses. API requests are never sent to the portal URL. No credentials are stored in source.

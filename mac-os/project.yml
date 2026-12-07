@@ -66,11 +66,11 @@ targets:
         ENABLE_PREVIEWS: YES
       configs:
         Debug:
-          EFFILENS_API_BASE_URL: https://dev-workpulse-api.baseel.com
-          EFFILENS_PORTAL_URL: https://dev-workpulse.baseel.com
+          EFFILENS_API_BASE_URL: https://effilens-api.baseel.com
+          EFFILENS_PORTAL_URL: https://effilens.baseel.com
         Release:
-          EFFILENS_API_BASE_URL: https://dev-workpulse-api.baseel.com
-          EFFILENS_PORTAL_URL: https://dev-workpulse.baseel.com
+          EFFILENS_API_BASE_URL: https://effilens-api.baseel.com
+          EFFILENS_PORTAL_URL: https://effilens.baseel.com
 schemes:
   EffiLens:
     build:
