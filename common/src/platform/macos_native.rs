@@ -336,12 +336,93 @@ pub fn browser_url(win: &ForegroundWindow) -> Option<String> {
     super::macos_impl::browser_url(win)
 }
 
+/// Empty titles are kept: without Screen Recording every title is empty, and
+/// the meeting detector still needs the owner name to know a call app is up.
 pub fn enumerate_windows() -> Vec<WindowInfo> {
     on_screen_windows()
         .into_iter()
-        .filter(|w| !w.title.is_empty())
         .map(|w| WindowInfo { process_name: w.owner.to_lowercase(), title: w.title })
         .collect()
+}
+
+// ── Microphone in use (CoreAudio) ────────────────────────────────────────────
+
+#[repr(C)]
+struct AudioObjectPropertyAddress {
+    selector: u32,
+    scope: u32,
+    element: u32,
+}
+
+const fn fourcc(s: &[u8; 4]) -> u32 {
+    ((s[0] as u32) << 24) | ((s[1] as u32) << 16) | ((s[2] as u32) << 8) | (s[3] as u32)
+}
+const kAudioObjectSystemObject: u32 = 1;
+const kAudioHardwarePropertyDevices: u32 = fourcc(b"dev#");
+const kAudioDevicePropertyStreams: u32 = fourcc(b"stm#");
+const kAudioDevicePropertyDeviceIsRunningSomewhere: u32 = fourcc(b"gone");
+const kAudioObjectPropertyScopeGlobal: u32 = fourcc(b"glob");
+const kAudioObjectPropertyScopeInput: u32 = fourcc(b"inpt");
+const kAudioObjectPropertyElementMain: u32 = 0;
+
+#[link(name = "CoreAudio", kind = "framework")]
+extern "C" {
+    fn AudioObjectGetPropertyDataSize(
+        id: u32, addr: *const AudioObjectPropertyAddress, qual_size: u32, qual: *const c_void, out_size: *mut u32,
+    ) -> i32;
+    fn AudioObjectGetPropertyData(
+        id: u32, addr: *const AudioObjectPropertyAddress, qual_size: u32, qual: *const c_void,
+        io_size: *mut u32, out: *mut c_void,
+    ) -> i32;
+}
+
+/// True when any audio INPUT device is currently being captured by some
+/// process (the same signal that lights the orange mic dot). Only a boolean —
+/// no audio is ever read. Needs no TCC permission.
+pub fn mic_in_use() -> bool {
+    unsafe {
+        let devs_addr = AudioObjectPropertyAddress {
+            selector: kAudioHardwarePropertyDevices,
+            scope: kAudioObjectPropertyScopeGlobal,
+            element: kAudioObjectPropertyElementMain,
+        };
+        let mut size = 0u32;
+        if AudioObjectGetPropertyDataSize(kAudioObjectSystemObject, &devs_addr, 0, std::ptr::null(), &mut size) != 0 {
+            return false;
+        }
+        let n = size as usize / std::mem::size_of::<u32>();
+        if n == 0 {
+            return false;
+        }
+        let mut ids = vec![0u32; n];
+        if AudioObjectGetPropertyData(
+            kAudioObjectSystemObject, &devs_addr, 0, std::ptr::null(), &mut size, ids.as_mut_ptr() as *mut c_void,
+        ) != 0
+        {
+            return false;
+        }
+        ids.truncate(size as usize / std::mem::size_of::<u32>());
+        ids.into_iter().any(|id| {
+            let streams = AudioObjectPropertyAddress {
+                selector: kAudioDevicePropertyStreams,
+                scope: kAudioObjectPropertyScopeInput,
+                element: kAudioObjectPropertyElementMain,
+            };
+            let mut ssize = 0u32;
+            if AudioObjectGetPropertyDataSize(id, &streams, 0, std::ptr::null(), &mut ssize) != 0 || ssize == 0 {
+                return false; // not an input device
+            }
+            let running = AudioObjectPropertyAddress {
+                selector: kAudioDevicePropertyDeviceIsRunningSomewhere,
+                scope: kAudioObjectPropertyScopeGlobal,
+                element: kAudioObjectPropertyElementMain,
+            };
+            let mut v = 0u32;
+            let mut vsize = std::mem::size_of::<u32>() as u32;
+            AudioObjectGetPropertyData(id, &running, 0, std::ptr::null(), &mut vsize, &mut v as *mut u32 as *mut c_void) == 0
+                && v != 0
+        })
+    }
 }
 
 // ── Permissions ──────────────────────────────────────────────────────────────

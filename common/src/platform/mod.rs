@@ -84,3 +84,17 @@ pub struct WindowInfo {
 pub fn enumerate_windows() -> Vec<WindowInfo> {
     imp::enumerate_windows()
 }
+
+/// Whether any microphone is currently being captured (any process).
+/// Native macOS only; elsewhere `false`, so meeting detection falls back to
+/// window titles.
+pub fn mic_in_use() -> bool {
+    #[cfg(all(target_os = "macos", feature = "macos-native"))]
+    {
+        macos_native::mic_in_use()
+    }
+    #[cfg(not(all(target_os = "macos", feature = "macos-native")))]
+    {
+        false
+    }
+}

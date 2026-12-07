@@ -152,6 +152,14 @@ impl MeetingDetector {
             }
         }
 
+        // 1:1 / ad-hoc calls are titled with the other person's name (e.g.
+        // Teams "Shivansh Gupta"), so the title rule misses them. A live
+        // microphone while a meeting app is up is the in-call signal there.
+        let mic = app_match && !title_match && crate::platform::mic_in_use();
+        if mic {
+            title_match = true;
+        }
+
         let mut score = 0u32;
         if app_match {
             score += SCORE_APP_MATCH;
@@ -168,7 +176,7 @@ impl MeetingDetector {
         self.tick_count += 1;
         if self.tick_count.is_multiple_of(12) {
             tracing::info!(
-                "meeting check: app_match={app_match} title_match={title_match} score={score}/{THRESHOLD} in_meeting={} windows_seen={}",
+                "meeting check: app_match={app_match} title_match={title_match} mic={mic} score={score}/{THRESHOLD} in_meeting={} windows_seen={}",
                 self.in_meeting, windows.len()
             );
         }
