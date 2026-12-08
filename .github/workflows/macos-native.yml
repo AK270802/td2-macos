@@ -1,6 +1,7 @@
 # Native SwiftUI EffiLens macOS app (workpulse-rust/mac-os) + its Rust agent.
 # Independent of main.yml (Tauri). Produces unsigned (ad-hoc) development
 # installers: EffiLens-macOS-universal.dmg / .pkg / EffiLens.app.zip.
+# CI retrigger: 2026-12-08 (previous run lost to hosted macOS runner capacity).
 name: macos-native
 
 on:
